@@ -179,3 +179,43 @@ En `servicio-gestion` ademas se incorporan:
   "observaciones": "Cliente solicita taper fade"
 }
 ```
+## Ejecucion con Maven (Windows)
+
+Nota: el wrapper de Maven (`mvnw.cmd`) esta dentro de cada microservicio (no existe en la raiz del repositorio).
+
+### Ejecutar tests
+
+En cada microservicio:
+- `cd <microservicio>`
+- `\.\mvnw.cmd clean test`
+
+### Levantar servicios
+
+En cada microservicio:
+- `cd <microservicio>`
+- `\.\mvnw.cmd spring-boot:run`
+
+Orden sugerido:
+1) servicio-cliente (8082)
+2) servicio-empleado (8083)
+3) servicio-servicio (8086)
+4) servicio-pago (8085)
+5) servicio-gestion (8084)
+6) api-gateway (8080)
+
+## Pruebas rapidas en Postman (via API Gateway)
+
+Base URL: `http://localhost:8080`
+
+- `GET /clientes`
+- `GET /empleados`
+- `GET /servicios`
+- `GET /pagos`
+- `GET /reservas`
+- `GET /reservas/{id}/detalle` (valida comunicacion entre microservicios)
+
+CRUD minimo (ejemplo empleados):
+- `POST /empleados`
+- `PUT /empleados/{id}`
+- `DELETE /empleados/{id}`
+
