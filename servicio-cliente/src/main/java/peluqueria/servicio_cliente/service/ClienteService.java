@@ -24,23 +24,25 @@ public class ClienteService {
     }
 
     public Cliente crear(Cliente cliente) {
-      if (cliente.getFichaCliente() != null) 
-        cliente.getFichaCliente().setCliente(cliente);
+        if (cliente.getFichaCliente() != null) {
+            cliente.getFichaCliente().setCliente(cliente);
+        }
         return clienteRepository.save(cliente);
     }
-    
 
-       
     public Optional<Cliente> actualizar(Long id, Cliente clienteActualizado) {
 
         return clienteRepository.findById(id)
                 .map(cliente -> {
-
+                    cliente.setRun(clienteActualizado.getRun());
                     cliente.setNombres(clienteActualizado.getNombres());
                     cliente.setApellidos(clienteActualizado.getApellidos());
                     cliente.setTelefono(clienteActualizado.getTelefono());
                     cliente.setTipoCliente(clienteActualizado.getTipoCliente());
-
+                    cliente.setFichaCliente(clienteActualizado.getFichaCliente());
+                    if (cliente.getFichaCliente() != null) {
+                        cliente.getFichaCliente().setCliente(cliente);
+                    }
 
                     return clienteRepository.save(cliente);
                 });
