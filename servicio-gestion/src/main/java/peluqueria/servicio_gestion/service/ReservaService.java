@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -26,13 +27,11 @@ public class ReservaService {
     private static final Set<String> ESTADOS_VALIDOS = Set.of(
             "RESERVADA", "CONFIRMADA", "PAGADA", "PENDIENTE", "CANCELADA");
 
-    private final ReservaRepository reservaRepository;
-    private final WebClient webClient;
+    @Autowired
+    private ReservaRepository reservaRepository;
 
-    public ReservaService(ReservaRepository reservaRepository, WebClient webClient) {
-        this.reservaRepository = reservaRepository;
-        this.webClient = webClient;
-    }
+    @Autowired
+    private WebClient.Builder webClientBuilder;
 
     public List<Reserva> obtenerTodas() {
         return reservaRepository.findAll();
@@ -128,7 +127,8 @@ public class ReservaService {
 
     private <T> T consumirServicio(String url, Class<T> responseType, String nombreServicio) {
         try {
-            return webClient.get()
+            return webClientBuilder.build()
+                    .get()
                     .uri(url)
                     .retrieve()
                     .bodyToMono(responseType)
