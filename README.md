@@ -57,7 +57,27 @@ git clone <url-del-repositorio>
 ```
 
 ### 2. Importar las bases de datos
-Abrir phpMyAdmin o MySQL Workbench e importar en este orden:
+Abrir phpMyAdmin o MySQL Workbench.
+
+Antes de importar:
+- Crear manualmente cada base de datos
+- Entrar a la base correcta y luego usar `Importar`
+- No importar los `.sql` dentro de `mysql`, porque las tablas quedarían en la base incorrecta
+
+Bases requeridas:
+```text
+db_auth
+db_clientes
+db_empleados
+db_servicios
+db_pagos
+db_gestion
+db_horarios
+db_notificaciones
+db_inventario
+```
+
+Archivos a importar:
 ```
 Base de datos que usamos en peluqueria/db_auth.sql
 Base de datos que usamos en peluqueria/db_clientes.sql
@@ -72,7 +92,11 @@ Base de datos que usamos en peluqueria/db_inventario.sql
 
 ### 3. Levantar los microservicios (en terminales separadas)
 ```bash
-# Usando mvnw (copiar mvnw/mvnw.cmd desde servicio-cliente si es nuevo)
+# Si servicio-auth no trae mvnw/mvnw.cmd, copiar estos archivos desde servicio-cliente:
+# Copy-Item ".\servicio-cliente\mvnw" ".\servicio-auth\mvnw" -Force
+# Copy-Item ".\servicio-cliente\mvnw.cmd" ".\servicio-auth\mvnw.cmd" -Force
+# Copy-Item ".\servicio-cliente\.mvn" ".\servicio-auth\.mvn" -Recurse -Force
+
 cd servicio-auth          && .\mvnw.cmd spring-boot:run
 cd servicio-cliente       && .\mvnw.cmd spring-boot:run
 cd servicio-empleado      && .\mvnw.cmd spring-boot:run
@@ -86,21 +110,69 @@ cd servicio-reporte       && .\mvnw.cmd spring-boot:run
 cd api-gateway            && .\mvnw.cmd spring-boot:run
 ```
 
-### 4. Registrar usuario y obtener token JWT
-```bash
-# 1. Registrar usuario admin
-POST http://localhost:8081/auth/register
-Content-Type: application/json
-{ "username": "admin", "password": "admin123", "rol": "ADMIN" }
+### 4. Login JWT de prueba
 
-# 2. Hacer login y copiar el token
+Usuarios de demostración verificados:
+
+| Usuario | Password | Rol |
+|---|---|---|
+| `demoadmin999` | `demo123` | `ADMIN` |
+| `demoempleado` | `empleado123` | `EMPLEADO` |
+| `democliente` | `cliente123` | `CLIENTE` |
+
+#### Login en Postman
+```bash
 POST http://localhost:8081/auth/login
 Content-Type: application/json
-{ "username": "admin", "password": "admin123" }
-# Respuesta: { "token": "eyJ...", "username": "admin", "rol": "ADMIN" }
 
-# 3. Usar el token en todas las peticiones protegidas
+{
+  "username": "demoadmin999",
+  "password": "demo123"
+}
+```
+
+Respuesta esperada:
+```json
+{
+  "token": "eyJ...",
+  "username": "demoadmin999",
+  "rol": "ADMIN"
+}
+```
+
+#### Login por PowerShell
+Si Postman da problemas con el body, este comando fue probado y funciona:
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:8081/auth/login' `
+  -Method Post `
+  -ContentType 'application/json' `
+  -Body '{"username":"demoadmin999","password":"demo123"}'
+```
+
+#### Usar el token en peticiones protegidas
+```text
 Authorization: Bearer eyJ...
+```
+
+#### Registrar un usuario nuevo
+```bash
+POST http://localhost:8081/auth/register
+Content-Type: application/json
+
+{
+  "username": "nuevoadmin",
+  "password": "admin123",
+  "rol": "ADMIN"
+}
+```
+
+#### Nota para Postman
+- `auth/login` acepta solo `POST`
+- En `Body` usar `raw` + `JSON`
+- No envolver el JSON con comillas simples
+- Un ejemplo incorrecto es:
+```text
+'{"username":"demoadmin999","password":"demo123"}'
 ```
 
 ---
@@ -235,6 +307,25 @@ Authorization: Bearer eyJ...
 | servicio-notificacion | http://localhost:8088/swagger-ui.html |
 | servicio-inventario | http://localhost:8089/swagger-ui.html |
 | servicio-reporte | http://localhost:8090/swagger-ui.html |
+
+---
+
+## Guion Rápido de Defensa
+
+1. Levantar `servicio-auth` en `8081`
+2. Levantar `api-gateway` en `8080`
+3. Hacer login con `demoadmin999` y obtener token JWT
+4. Pegar el token en Postman como `Bearer Token`
+5. Probar un `GET` protegido por gateway
+6. Probar un `POST`, `PUT` o `DELETE` con `ADMIN`
+7. Hacer login con `demoempleado` o `democliente`
+8. Mostrar que una ruta no permitida responde `403`
+
+Ejemplo de prueba por gateway:
+```http
+GET http://localhost:8080/clientes
+Authorization: Bearer eyJ...
+```
 
 ---
 
