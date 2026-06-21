@@ -6,25 +6,58 @@ spring:
       server:
         webmvc:
           routes:
+            # --- Autenticacion (publica) ---
+            - id: servicio-auth
+              uri: http://localhost:8081
+              predicates:
+                - Path=/auth/**
+
+            # --- Microservicios principales ---
             - id: servicio-cliente
               uri: http://localhost:8082
               predicates:
                 - Path=/clientes/**
+
             - id: servicio-empleado
               uri: http://localhost:8083
               predicates:
                 - Path=/empleados/**
+
             - id: servicio-gestion
               uri: http://localhost:8084
               predicates:
                 - Path=/reservas/**
+
             - id: servicio-pago
               uri: http://localhost:8085
               predicates:
                 - Path=/pagos/**
+
             - id: servicio-servicio
               uri: http://localhost:8086
               predicates:
                 - Path=/servicios/**
+
+            # --- Microservicios nuevos ---
+            - id: servicio-horario
+              uri: http://localhost:8087
+              predicates:
+                - Path=/horarios/**
+
+            - id: servicio-notificacion
+              uri: http://localhost:8088
+              predicates:
+                - Path=/notificaciones/**
+
+            - id: servicio-inventario
+              uri: http://localhost:8089
+              predicates:
+                - Path=/inventario/**
+
+            - id: servicio-reporte
+              uri: http://localhost:8090
+              predicates:
+                - Path=/reportes/**
+
 server:
   port: 8080
