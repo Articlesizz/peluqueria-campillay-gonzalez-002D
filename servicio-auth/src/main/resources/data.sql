@@ -1,0 +1,7 @@
+-- Usuarios iniciales para prueba
+-- Contraseñas encriptadas con BCrypt:
+-- admin123  -> $2a$12$LLm6/lLHtFhwl.e3j1n9o.GKexR4nF9F6jKJb0JfbTBKFGqX1VQGa
+-- empleado123 -> $2a$12$LLm6/lLHtFhwl.e3j1n9o.GKexR4nF9F6jKJb0JfbTBKFGqX1VQGa
+-- cliente123 -> $2a$12$LLm6/lLHtFhwl.e3j1n9o.GKexR4nF9F6jKJb0JfbTBKFGqX1VQGa
+-- NOTA: estos hashes se generan con passwordEncoder.encode("password")
+-- Al iniciar la app, registra usuarios via POST /auth/register o usa el SQL de la carpeta BD

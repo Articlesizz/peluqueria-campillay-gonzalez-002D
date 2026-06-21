@@ -1,0 +1,2 @@
+NOTA: Copiar los archivos mvnw y mvnw.cmd desde servicio-cliente para usar el Maven Wrapper.
+O ejecutar directamente con: mvn spring-boot:run
