@@ -30,8 +30,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
+        String forwardedUsername = request.getHeader("X-User-Name");
+        String forwardedRole = request.getHeader("X-User-Role");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            autenticarDesdeHeadersForwarded(forwardedUsername, forwardedRole, request);
             chain.doFilter(request, response);
             return;
         }
@@ -54,9 +57,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         } catch (Exception e) {
             SecurityContextHolder.clearContext();
+            autenticarDesdeHeadersForwarded(forwardedUsername, forwardedRole, request);
         }
 
         chain.doFilter(request, response);
+    }
+
+    private void autenticarDesdeHeadersForwarded(String username, String rol, HttpServletRequest request) {
+        if (username == null || rol == null || SecurityContextHolder.getContext().getAuthentication() != null) {
+            return;
+        }
+
+        List<SimpleGrantedAuthority> authorities = List.of(
+                new SimpleGrantedAuthority("ROLE_" + rol)
+        );
+        UsernamePasswordAuthenticationToken authToken =
+                new UsernamePasswordAuthenticationToken(username, null, authorities);
+        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authToken);
     }
 
     private Claims extraerClaims(String token) {
